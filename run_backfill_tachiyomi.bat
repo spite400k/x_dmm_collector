@@ -3,7 +3,7 @@ REM ================================================
 REM 立ち読み後埋めフェーズ（収集後に実行）
 REM ================================================
 SET WORK_DIR=C:\Users\kazuk\python\x_dmm_collector
-SET PYTHON_EXE=C:\Users\kazuk\AppData\Local\Programs\Python\Python313\python.exe
+SET PYTHON_EXE=C:\Users\kazuk\python\x_dmm_collector\venv\Scripts\python.exe
 SET PYTHONUTF8=1
 SET PYTHONIOENCODING=utf-8
 

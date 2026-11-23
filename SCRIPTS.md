@@ -227,7 +227,7 @@ python run.py --phase all --continue-on-error
 - **コマンド**: `run.py --phase process --continue-on-error`
 - **対象**: `tasks.yaml` の process フェーズ全本を直列
 - **用途**: 互換・手動での一括実行。定期は上記 3 本を推奨
-- **Python**: `venv\Scripts\python.exe` を使用（他 bat はシステム Python）
+- **Python**: `venv\Scripts\python.exe`（他の `run_*.bat` も同様）
 
 #### run_all.bat
 
@@ -247,7 +247,7 @@ python run.py --phase all --continue-on-error
 | 変数 | 例 |
 |------|-----|
 | `WORK_DIR` | `C:\Users\kazuk\python\x_dmm_collector` |
-| `PYTHON_EXE` | システム Python または `venv\Scripts\python.exe` |
+| `PYTHON_EXE` | `venv\Scripts\python.exe` |
 
 `.env` や OS 環境変数（`DMM_API_ID`、`SUPABASE_URL`、`OPENAI_API_KEY`、`OPENAI_MODEL` 等）は bat では設定せず、実行環境側で用意する。
 

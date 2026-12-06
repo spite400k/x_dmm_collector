@@ -28,6 +28,12 @@ SUPABASE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_KEY
 
 supabase: Client = _create_supabase(SUPABASE_URL, SUPABASE_KEY)
 
+SUPABASE_URL2 = os.getenv("SUPABASE_URL2")
+# service_role キーがあれば優先（anon だと INSERT が permission denied になる）
+SUPABASE_KEY2 = os.getenv("SUPABASE_SERVICE_ROLE_KEY2") or os.getenv("SUPABASE_KEY2")
+
+supabase2: Client | None = _create_optional_supabase(SUPABASE_URL2, SUPABASE_KEY2)
+
 SUPABASE_URL3 = os.getenv("SUPABASE_URL3")
 # service_role キーがあれば優先（anon だと INSERT が permission denied になる）
 SUPABASE_KEY3 = os.getenv("SUPABASE_SERVICE_ROLE_KEY3") or os.getenv("SUPABASE_KEY3")

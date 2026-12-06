@@ -100,7 +100,9 @@ python scripts/process/create_ai_review_mesugaki.py --raw-only   # 生レビュ�
 | 通常 | `SUPABASE_URL`, `SUPABASE_KEY` | `default.py`, `update_items.py`, `create_ai_review.py` 等 |
 | メスガキ収集 | `SUPABASE_URL3`, `SUPABASE_KEY3` | `mesugaki.py` |
 | メスガキ加工 | `MESUGAKI_SUPABASE_*` | `update_mesugaki.py`, `create_ai_review_mesugaki.py` 等 |
-| Postgres 直結 | `DB_*` / `MESUGAKI_DB_*` | `create_weekly_rankings*.py` |
+| BL/TL 収集 | `SUPABASE_URL2`, `SUPABASE_KEY2` | `bltl.py` |
+| BL/TL 加工 | `BLTL_SUPABASE_*`（未設定時は `SUPABASE_*2`） | `update_bltl.py`, `create_ai_review_bltl.py` 等 |
+| Postgres 直結 | `DB_*` / `MESUGAKI_DB_*` / `BLTL_DB_*` | `create_weekly_rankings*.py` |
 
 ---
 

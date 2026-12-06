@@ -1,10 +1,10 @@
 # Register process pipelines in Task Scheduler (\fanza\ 配下)
 #
-# 加工 3 系統を 1 時間ずらして登録する（最早開始時刻）。
+# 加工 4 系統を 1 時間ずらして登録する（最早開始時刻）。
 # run.py が収集 (run.lock) と加工の衝突を防ぐ:
 #   - 加工は収集終了まで待ってからロック取得
-#   - 収集は加工 3 系統のロックが空くまで待つ
-# 収集を待ったあと process_actress +1h / process_mesugaki +2h の追加スリープあり。
+#   - 収集は加工系統のロックが空くまで待つ
+# 収集を待ったあと actress +1h / mesugaki +2h / bltl +3h の追加スリープあり。
 # 詳細: リポジトリ直下 SCRIPTS.md「run.py の相手ジョブ待ち・加工ずらし」
 #
 # 収集・後埋め (23:00 / 00:30) は register_collect_backfill_tasks.ps1 で \fanza\ 配下に登録。
@@ -20,14 +20,16 @@ if (-not (Test-Path (Join-Path $base 'run_process_main.bat'))) {
   throw "project root not found from $PSScriptRoot"
 }
 
-# 日次: 01:00 / 02:00 / 03:00（run.py が収集延長時にさらにずらす）
-# 週次: 日曜 12:00 / 13:00
+# 日次: 01:00 / 02:00 / 03:00 / 04:00（run.py が収集延長時にさらにずらす）
+# 週次: 日曜 12:00 / 13:00 / 14:00
 $tasks = @(
   @{ Name = 'x-dmm-collector-process-main'; Bat = 'run_process_main.bat'; At = '01:00' },
   @{ Name = 'x-dmm-collector-process-actress'; Bat = 'run_process_actress.bat'; At = '02:00' },
   @{ Name = 'x-dmm-collector-process-mesugaki'; Bat = 'run_process_mesugaki.bat'; At = '03:00' },
+  @{ Name = 'x-dmm-collector-process-bltl'; Bat = 'run_process_bltl.bat'; At = '04:00' },
   @{ Name = 'x-dmm-collector-process-main-weekly'; Bat = 'run_process_main_weekly.bat'; At = '12:00'; Weekly = $true },
-  @{ Name = 'x-dmm-collector-process-mesugaki-weekly'; Bat = 'run_process_mesugaki_weekly.bat'; At = '13:00'; Weekly = $true }
+  @{ Name = 'x-dmm-collector-process-mesugaki-weekly'; Bat = 'run_process_mesugaki_weekly.bat'; At = '13:00'; Weekly = $true },
+  @{ Name = 'x-dmm-collector-process-bltl-weekly'; Bat = 'run_process_bltl_weekly.bat'; At = '14:00'; Weekly = $true }
 )
 
 $settings = New-ScheduledTaskSettingsSet `

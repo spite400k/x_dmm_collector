@@ -121,6 +121,9 @@ def test_resolve_lock_paths_pipeline_phases():
     paths = run_mod.resolve_lock_paths("process_mesugaki", None)
     assert paths[0].name == "run_process_mesugaki.lock"
 
+    paths = run_mod.resolve_lock_paths("process_bltl", None)
+    assert paths[0].name == "run_process_bltl.lock"
+
 
 def test_resolve_lock_paths_process_acquires_all_pipelines():
     paths = run_mod.resolve_lock_paths("process", None)
@@ -129,6 +132,7 @@ def test_resolve_lock_paths_process_acquires_all_pipelines():
         "run_process_main.lock",
         "run_process_actress.lock",
         "run_process_mesugaki.lock",
+        "run_process_bltl.lock",
     }
 
 
@@ -137,7 +141,8 @@ def test_resolve_lock_paths_all_includes_run_and_pipelines():
     names = {p.name for p in paths}
     assert "run.lock" in names
     assert "run_process_main.lock" in names
-    assert len(paths) == 4
+    assert "run_process_bltl.lock" in names
+    assert len(paths) == 5
 
 
 def test_resolve_lock_paths_script_maps_to_pipeline():
@@ -186,6 +191,10 @@ def test_resolve_scripts_weekly_phase():
     assert mesu[0]["path"].endswith("update_mesugaki.py")
     assert mesu[0]["args"] == ["--mode", "weekly"]
 
+    bltl = run_mod.resolve_scripts(tasks, "process_bltl_weekly", None)
+    assert bltl[0]["path"].endswith("update_bltl.py")
+    assert bltl[0]["args"] == ["--mode", "weekly"]
+
 
 def test_resolve_scripts_prefers_daily_over_weekly():
     tasks = run_mod.load_tasks()
@@ -201,6 +210,8 @@ def test_resolve_lock_paths_weekly_shares_daily_lock():
     assert paths[0].name == "run_process_main.lock"
     paths = run_mod.resolve_lock_paths("process_mesugaki_weekly", None)
     assert paths[0].name == "run_process_mesugaki.lock"
+    paths = run_mod.resolve_lock_paths("process_bltl_weekly", None)
+    assert paths[0].name == "run_process_bltl.lock"
     tasks = run_mod.load_tasks()
     entries = run_mod.resolve_scripts(tasks, "process_main", None)
     assert len(entries) == 3
@@ -270,6 +281,7 @@ def test_resolve_peer_wait_paths_collect_waits_for_process():
         "run_process_main.lock",
         "run_process_actress.lock",
         "run_process_mesugaki.lock",
+        "run_process_bltl.lock",
     }
     backfill_names = {p.name for p in run_mod.resolve_peer_wait_paths("backfill_tachiyomi", None)}
     assert backfill_names == {
@@ -277,6 +289,7 @@ def test_resolve_peer_wait_paths_collect_waits_for_process():
         "run_process_main.lock",
         "run_process_actress.lock",
         "run_process_mesugaki.lock",
+        "run_process_bltl.lock",
     }
     names = {p.name for p in run_mod.resolve_peer_wait_paths("manual", None)}
     assert "run_process_main.lock" in names
@@ -290,6 +303,7 @@ def test_resolve_peer_wait_paths_script_and_all():
         "run_process_main.lock",
         "run_process_actress.lock",
         "run_process_mesugaki.lock",
+        "run_process_bltl.lock",
     }
     paths = run_mod.resolve_peer_wait_paths(None, "scripts/process/backfill_tachiyomi.py")
     assert {p.name for p in paths} == {
@@ -297,6 +311,7 @@ def test_resolve_peer_wait_paths_script_and_all():
         "run_process_main.lock",
         "run_process_actress.lock",
         "run_process_mesugaki.lock",
+        "run_process_bltl.lock",
     }
     assert run_mod.resolve_peer_wait_paths("all", None) == []
 
@@ -344,8 +359,10 @@ def test_apply_process_stagger_sleeps_for_actress():
         with patch.object(run_mod.logger, "info"):
             run_mod.apply_process_stagger("process_actress", True)
             run_mod.apply_process_stagger("process_mesugaki", True)
+            run_mod.apply_process_stagger("process_bltl", True)
         assert sleep.call_args_list[0].args[0] == 3600
         assert sleep.call_args_list[1].args[0] == 7200
+        assert sleep.call_args_list[2].args[0] == 10800
 
 
 def test_apply_process_stagger_disabled_by_env(monkeypatch):

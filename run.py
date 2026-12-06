@@ -32,7 +32,12 @@ RUN_LOG = "run.log"
 RUN_LOCK_PATH = ROOT / "logs" / "run.lock"
 
 # 加工フェーズを系統分割して並列実行するためのフェーズ名
-PROCESS_PIPELINE_PHASES = ("process_main", "process_actress", "process_mesugaki")
+PROCESS_PIPELINE_PHASES = (
+    "process_main",
+    "process_actress",
+    "process_mesugaki",
+    "process_bltl",
+)
 
 PHASE_CHOICES = [
     "collect",
@@ -41,8 +46,10 @@ PHASE_CHOICES = [
     "process_main",
     "process_actress",
     "process_mesugaki",
+    "process_bltl",
     "process_main_weekly",
     "process_mesugaki_weekly",
+    "process_bltl_weekly",
     "manual",
     "all",
 ]
@@ -52,8 +59,10 @@ PHASE_LOCK = {
     "process_main": "process_main",
     "process_actress": "process_actress",
     "process_mesugaki": "process_mesugaki",
+    "process_bltl": "process_bltl",
     "process_main_weekly": "process_main",
     "process_mesugaki_weekly": "process_mesugaki",
+    "process_bltl_weekly": "process_bltl",
 }
 
 # --script 実行時にどの系統ロックを取るか
@@ -66,15 +75,20 @@ SCRIPT_PIPELINE: dict[str, str] = {
     "scripts/process/update_mesugaki.py": "process_mesugaki",
     "scripts/process/create_ai_review_mesugaki.py": "process_mesugaki",
     "scripts/process/create_weekly_rankings_mesugaki.py": "process_mesugaki",
+    "scripts/process/update_bltl.py": "process_bltl",
+    "scripts/process/create_ai_review_bltl.py": "process_bltl",
+    "scripts/process/create_weekly_rankings_bltl.py": "process_bltl",
 }
 
-# 収集が延びたあと、加工 3 系統が同時に起きないよう空ける秒数（OpenAI 対策）
+# 収集が延びたあと、加工系統が同時に起きないよう空ける秒数（OpenAI 対策）
 PROCESS_STAGGER_AFTER_COLLECT = {
     "process_main": 0,
     "process_actress": 3600,
     "process_mesugaki": 7200,
+    "process_bltl": 10800,
     "process_main_weekly": 0,
     "process_mesugaki_weekly": 0,
+    "process_bltl_weekly": 0,
 }
 
 DEFAULT_PEER_WAIT_TIMEOUT = 36 * 3600
@@ -148,7 +162,7 @@ def resolve_lock_paths(phase: str | None, script_path: str | None) -> list[Path]
 def resolve_peer_wait_paths(phase: str | None, script_path: str | None) -> list[Path]:
     """自分のロック以外で、空くまで待つ相手ジョブのロック。
 
-    収集と加工は Chrome を同時に使わない。加工 3 系統同士は並列のまま。
+    収集と加工は Chrome を同時に使わない。加工系統同士は並列のまま。
     同じ系統の二重起動は待たず、既存どおり即失敗する。
     """
     if phase == "all":
@@ -507,7 +521,7 @@ def main() -> None:
     parser.add_argument(
         "--phase",
         choices=PHASE_CHOICES,
-        help="実行するフェーズ（all = collect + process。並列用: process_main / process_actress / process_mesugaki。週次: process_main_weekly / process_mesugaki_weekly。立ち読み後埋め: backfill_tachiyomi）",
+        help="実行するフェーズ（all = collect + process。並列用: process_main / process_actress / process_mesugaki / process_bltl。週次: process_main_weekly / process_mesugaki_weekly / process_bltl_weekly。立ち読み後埋め: backfill_tachiyomi）",
     )
     parser.add_argument("--script", help="単一スクリプトのパス（tasks.yaml 内の path）")
     parser.add_argument("--list", action="store_true", help="登録スクリプト一覧を表示")

@@ -103,8 +103,10 @@ python run.py --phase all --continue-on-error
 | [`run_process_main.bat`](run_process_main.bat) | 加工・通常系統 3 本 | 定期（並列推奨） |
 | [`run_process_actress.bat`](run_process_actress.bat) | 加工・女優系統 2 本 | 定期（並列推奨） |
 | [`run_process_mesugaki.bat`](run_process_mesugaki.bat) | 加工・メスガキ系統 3 本 | 定期（並列推奨） |
+| [`run_process_bltl.bat`](run_process_bltl.bat) | 加工・BL/TL 系統 3 本 | 定期（並列推奨） |
 | [`run_process_main_weekly.bat`](run_process_main_weekly.bat) | 通常系統の直近発売 API フル更新 | 週次 |
 | [`run_process_mesugaki_weekly.bat`](run_process_mesugaki_weekly.bat) | メスガキ系統の直近発売 API フル更新 | 週次 |
+| [`run_process_bltl_weekly.bat`](run_process_bltl_weekly.bat) | BL/TL 系統の直近発売 API フル更新 | 週次 |
 | [`run_process.bat`](run_process.bat) | 加工フェーズ全本を直列 | 互換用 |
 | [`run_all.bat`](run_all.bat) | 収集 → 加工（直列） | — |
 | [`run_x_dmm_collector.bat`](run_x_dmm_collector.bat) | `run_all.bat` と同じ | 後方互換エイリアス |
@@ -112,7 +114,7 @@ python run.py --phase all --continue-on-error
 
 ### 加工フェーズの並列実行
 
-タスクスケジューラでは **すべて `\fanza\` フォルダ配下** に次を登録する（ルート直下・`\self\` の同名タスクは登録時に削除）。`run_process.bat`（直列）の代わりに加工 3 系統を **1 時間ずらして** 登録する（OpenAI レート制限対策）。ロック・待機・収集後の追加ずらしの詳細は [run.py の相手ジョブ待ち・加工ずらし](#runpy-の相手ジョブ待ち加工ずらし) を参照。
+タスクスケジューラでは **すべて `\fanza\` フォルダ配下** に次を登録する（ルート直下・`\self\` の同名タスクは登録時に削除）。`run_process.bat`（直列）の代わりに加工 4 系統を **1 時間ずらして** 登録する（OpenAI レート制限対策）。ロック・待機・収集後の追加ずらしの詳細は [run.py の相手ジョブ待ち・加工ずらし](#runpy-の相手ジョブ待ち加工ずらし) を参照。
 
 | タスク名 | bat | 開始時刻 |
 |----------|-----|----------|
@@ -121,8 +123,10 @@ python run.py --phase all --continue-on-error
 | `\fanza\x-dmm-collector-process-main` | `run_process_main.bat` | 01:00 |
 | `\fanza\x-dmm-collector-process-actress` | `run_process_actress.bat` | 02:00 |
 | `\fanza\x-dmm-collector-process-mesugaki` | `run_process_mesugaki.bat` | 03:00 |
+| `\fanza\x-dmm-collector-process-bltl` | `run_process_bltl.bat` | 04:00 |
 | `\fanza\x-dmm-collector-process-main-weekly` | `run_process_main_weekly.bat` | 日曜 12:00 |
 | `\fanza\x-dmm-collector-process-mesugaki-weekly` | `run_process_mesugaki_weekly.bat` | 日曜 13:00 |
+| `\fanza\x-dmm-collector-process-bltl-weekly` | `run_process_bltl_weekly.bat` | 日曜 14:00 |
 
 収集・後埋め・加工はいずれも **`\fanza\` 配下** に登録する。
 
@@ -135,7 +139,7 @@ python run.py --phase all --continue-on-error
 
 ## run.py の相手ジョブ待ち・加工ずらし
 
-収集（Chrome / 立ち読み）と加工が同時に走るとブラウザが衝突するため、`run.py` は **ロック取得の前** に相手ジョブの終了を待つ。加工 3 系統同士は従来どおり並列可。同じ系統の二重起動は待たず **即 exit 2**（従来どおり）。
+収集（Chrome / 立ち読み）と加工が同時に走るとブラウザが衝突するため、`run.py` は **ロック取得の前** に相手ジョブの終了を待つ。加工系統同士は従来どおり並列可。同じ系統の二重起動は待たず **即 exit 2**（従来どおり）。
 
 ### ロックファイル
 
@@ -145,16 +149,17 @@ python run.py --phase all --continue-on-error
 | `logs/run_process_main.lock` | `process_main` / `process_main_weekly` |
 | `logs/run_process_actress.lock` | `process_actress` |
 | `logs/run_process_mesugaki.lock` | `process_mesugaki` / `process_mesugaki_weekly` |
+| `logs/run_process_bltl.lock` | `process_bltl` / `process_bltl_weekly` |
 
 ### 誰が誰を待つか
 
 | 起動側 | 待つロック（空くまでポーリング） |
 |--------|----------------------------------|
 | 加工（`process_*` / `process`） | `run.lock`（収集） |
-| 収集（`collect`） | `run_process_main.lock` + `run_process_actress.lock` + `run_process_mesugaki.lock` |
-| 立ち読み後埋め（`backfill_tachiyomi`） | `run.lock`（収集）+ 上記 3 つの `run_process_*.lock` |
+| 収集（`collect`） | 4 系統の `run_process_*.lock` |
+| 立ち読み後埋め（`backfill_tachiyomi`） | `run.lock`（収集）+ 上記 4 つの `run_process_*.lock` |
 | 加工系の単体スクリプト（`SCRIPT_PIPELINE` 登録分） | `run.lock` |
-| 収集系の単体スクリプト（`default.py` 等） | 上記 3 つの `run_process_*.lock` |
+| 収集系の単体スクリプト（`default.py` 等） | 上記 4 つの `run_process_*.lock` |
 | `--phase all` | 待たない（従来どおり直列） |
 
 待機ログ例（`logs/run.log`）:
@@ -165,15 +170,16 @@ python run.py --phase all --continue-on-error
 
 ### 収集待ち後の加工ずらし（OpenAI 間隔）
 
-スケジューラ上 01:00 / 02:00 / 03:00 に起動しても、**収集を待った場合のみ** 追加でスリープする（`run.py` 内）。
+スケジューラ上 01:00 / 02:00 / 03:00 / 04:00 に起動しても、**収集を待った場合のみ** 追加でスリープする（`run.py` 内）。
 
 | フェーズ | 追加待機 |
 |----------|----------|
 | `process_main` / `process_main_weekly` | 0 秒 |
 | `process_actress` | 1 時間（3600 秒） |
 | `process_mesugaki` / `process_mesugaki_weekly` | 2 時間（7200 秒） |
+| `process_bltl` / `process_bltl_weekly` | 3 時間（10800 秒） |
 
-例: 収集が 04:00 まで延びた場合、`process_main` は 04:00 頃開始 → `process_actress` は 05:00 頃 → `process_mesugaki` は 06:00 頃。
+例: 収集が 04:00 まで延びた場合、`process_main` は 04:00 頃開始 → `process_actress` は 05:00 頃 → `process_mesugaki` は 06:00 頃 → `process_bltl` は 07:00 頃。
 
 ### 環境変数
 
@@ -181,7 +187,7 @@ python run.py --phase all --continue-on-error
 |------|------|------|
 | `X_DMM_PEER_WAIT_TIMEOUT` | `129600`（36 時間） | 相手ジョブ待ちの上限（秒）。超過で exit 2 |
 | `X_DMM_PEER_WAIT_POLL` | `30` | ポーリング間隔（秒） |
-| `X_DMM_PROCESS_STAGGER_SECONDS` | （有効） | `0` にすると収集待ち後の 1h / 2h ずらしを無効化 |
+| `X_DMM_PROCESS_STAGGER_SECONDS` | （有効） | `0` にすると収集待ち後の 1h / 2h / 3h ずらしを無効化 |
 | `X_DMM_LOCK_HEARTBEAT_INTERVAL` | `30` | ロックファイルの heartbeat 更新間隔（秒） |
 | `X_DMM_LOCK_STALE_AFTER` | `600`（10 分） | heartbeat がこれより古いロックは PID 生存でも回収 |
 
@@ -193,10 +199,11 @@ python run.py --phase all --continue-on-error
 
 | 時刻 | タスク | 内容 |
 |------|--------|------|
-| 23:00 | 収集（`run_collect.bat`） | 加工 3 系統が動いていれば待ってから開始 |
+| 23:00 | 収集（`run_collect.bat`） | 加工系統が動いていれば待ってから開始 |
 | 01:00 | `process_main` | 収集が残っていれば待つ。待った後は即本体 |
 | 02:00 | `process_actress` | 同上。待った後 +1h |
 | 03:00 | `process_mesugaki` | 同上。待った後 +2h |
+| 04:00 | `process_bltl` | 同上。待った後 +3h |
 
 再登録: `powershell -ExecutionPolicy Bypass -File scripts/manual/register_process_tasks.ps1`
 
@@ -207,9 +214,9 @@ python run.py --phase all --continue-on-error
 #### run_collect.bat
 
 - **コマンド**: `run.py --phase collect --continue-on-error`
-- **対象**: `tasks.yaml` の collect フェーズ（通常 / メスガキ / キャンペーン収集）
+- **対象**: `tasks.yaml` の collect フェーズ（通常 / メスガキ / BL/TL / キャンペーン収集）
 
-#### run_process_main.bat / run_process_actress.bat / run_process_mesugaki.bat
+#### run_process_main.bat / run_process_actress.bat / run_process_mesugaki.bat / run_process_bltl.bat
 
 - **コマンド**: `run.py --phase process_{main|actress|mesugaki} --continue-on-error`
 - **Python**: `venv\Scripts\python.exe`

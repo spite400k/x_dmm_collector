@@ -2,7 +2,7 @@
 -- 適用先:
 --   通常   … DB_*
 --   メスガキ … MESUGAKI_DB_*
--- （旧 BL/TL 用 DB2_* はサービス停止済み。データは Supabase 上に残存）
+--   BL/TL  … BLTL_DB_*（旧 DB2_* / SUPABASE_URL2）
 
 alter table public.trn_dmm_items
   add column if not exists tachiyomi_page_count integer null;

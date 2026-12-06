@@ -1,6 +1,6 @@
 -- 立ち読みキャプチャ連続失敗回数（閾値到達で後埋め対象外）
 -- 適用先: DB_* / MESUGAKI_DB_*
--- （旧 BL/TL 用 DB2_* はサービス停止済み）
+-- 適用先: DB_* / MESUGAKI_DB_* / BLTL_DB_*
 -- ddl7_tachiyomi_page_count.sql のあとに適用すること
 
 alter table public.trn_dmm_items

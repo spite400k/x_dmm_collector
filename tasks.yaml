@@ -7,6 +7,9 @@ phases:
       - path: scripts/collect/default.py
         name: 通常収集
         log: logs/task_run.log
+      - path: scripts/collect/hololive.py
+        name: ホロライブ収集
+        log: logs/task_run_hololive.log
       - path: scripts/collect/mesugaki.py
         name: メスガキ収集
         log: logs/task_run_mesugaki.log

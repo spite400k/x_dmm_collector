@@ -1,4 +1,4 @@
-"""scripts/collect/{default,mesugaki,bltl}.py の C1 カバレッジ用テスト。"""
+"""scripts/collect/{default,hololive,mesugaki,bltl}.py の C1 カバレッジ用テスト。"""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def load_collect_module(name: str):
     return mod
 
 
-@pytest.fixture(params=["default", "mesugaki", "bltl"])
+@pytest.fixture(params=["default", "hololive", "mesugaki", "bltl"])
 def collect_mod(request):
     return load_collect_module(request.param)
 
@@ -79,6 +79,10 @@ class TestCollectMain:
 
     def test_main_success_default(self):
         mod = load_collect_module("default")
+        assert self._run_main(mod) == [0]
+
+    def test_main_success_hololive(self):
+        mod = load_collect_module("hololive")
         assert self._run_main(mod) == [0]
 
     def test_main_success_mesugaki(self):
@@ -183,6 +187,30 @@ class TestCollectMain:
         assert fetch_mock.call_args.kwargs["supabase_client"] is mod.supabase3
         assert fetch_mock.call_args.kwargs["hits"] == mod.hits_per_request
         assert fetch_mock.call_args.kwargs["pages"] == mod.COLLECT_PAGES
+
+    def test_hololive_fetch_uses_keyword_and_doujin_floor(self):
+        mod = load_collect_module("hololive")
+
+        def fake_run(items, process_one):
+            process_one(items[0])
+            return False
+
+        with patch.object(mod.sys, "exit", side_effect=lambda c: (_ for _ in ()).throw(SystemExit(c))):
+            with patch.object(mod, "setup_logger"):
+                with patch.object(mod, "fetch_items_merged_sorts", return_value=[SAMPLE_ITEM]) as fetch_mock:
+                    with patch.object(mod, "filter_released_items", return_value=[SAMPLE_ITEM]):
+                        with patch.object(mod, "filter_unregistered_items", return_value=[SAMPLE_ITEM]):
+                            with patch.object(mod, "run_items_isolated", side_effect=fake_run):
+                                with patch.object(mod, "register_collected_item") as register:
+                                    with pytest.raises(SystemExit):
+                                        mod.main()
+        assert fetch_mock.call_count == 1
+        assert fetch_mock.call_args.kwargs["keyword"] == "ホロライブ"
+        assert fetch_mock.call_args.kwargs["floor"] == "digital_doujin"
+        assert fetch_mock.call_args.kwargs["hits"] == mod.hits_per_request
+        assert fetch_mock.call_args.kwargs["pages"] == mod.COLLECT_PAGES
+        assert register.call_args.kwargs["floor"] == "digital_doujin"
+        assert register.call_args.kwargs["site"] == "FANZA"
 
     def test_bltl_fetch_targets_and_client(self):
         mod = load_collect_module("bltl")

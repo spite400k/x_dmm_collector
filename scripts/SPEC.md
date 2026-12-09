@@ -40,6 +40,19 @@
 
 ---
 
+### `collect/hololive.py`
+
+| 種別 | 対象 |
+|------|------|
+| **READ** | `trn_dmm_items` — `content_id` 重複チェック |
+| **WRITE** | `trn_dmm_items` — 新規 INSERT（未登録 `content_id` のみ） |
+| **Storage** | S3 — 立ち読み画像アップロード |
+| **外部 API** | DMM `ItemList`（`keyword=ホロライブ`）、Selenium |
+
+**処理概要**: ホロライブキーワードで絞った同人（`digital_doujin`）作品を通常 DB に登録。配信済み・未登録のみ対象。
+
+---
+
 ### `collect/mesugaki.py`
 
 | 種別 | 対象 |

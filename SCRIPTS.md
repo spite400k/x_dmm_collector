@@ -214,7 +214,7 @@ python run.py --phase all --continue-on-error
 #### run_collect.bat
 
 - **コマンド**: `run.py --phase collect --continue-on-error`
-- **対象**: `tasks.yaml` の collect フェーズ（通常 / メスガキ / BL/TL / キャンペーン収集）
+- **対象**: `tasks.yaml` の collect フェーズ（通常 / ホロライブ / メスガキ / BL/TL / キャンペーン収集）
 
 #### run_process_main.bat / run_process_actress.bat / run_process_mesugaki.bat / run_process_bltl.bat
 

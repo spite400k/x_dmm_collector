@@ -27,6 +27,7 @@
 | スクリプト | 説明 | DB 接続 | 実行 |
 |-----------|------|---------|------|
 | [`default.py`](collect/default.py) | 通常サイト向け作品収集 | 通常 (`supabase`) | `python scripts/collect/default.py` |
+| [`hololive.py`](collect/hololive.py) | ホロライブ向け作品収集（同人） | 通常 (`supabase`) | `python scripts/collect/hololive.py` |
 | [`mesugaki.py`](collect/mesugaki.py) | メスガキ向け作品収集 | メスガキ収集用 (`supabase3`) | `python scripts/collect/mesugaki.py` |
 | [`campaign.py`](collect/campaign.py) | キャンペーン情報収集 | 通常 (`supabase`) | `python scripts/collect/campaign.py` |
 

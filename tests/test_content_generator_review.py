@@ -215,6 +215,38 @@ def test_scrape_review_comments_skips_when_age_gate_stuck(review_module):
     get_reviews.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    "floor",
+    ["digital_doujin", "digital_doujin_bl", "digital_doujin_tl"],
+)
+def test_build_review_url_doujin_digital_floors_use_review_anchor(review_module, floor):
+    url = "https://lovecul.dmm.co.jp/bl/-/detail/=/cid=d_659610/"
+    assert review_module.build_review_url(url, "doujin", floor) == url + "#review_anchor"
+    assert review_module.is_doujin_digital_floor("doujin", floor) is True
+
+
+@pytest.mark.parametrize("floor", ["digital_doujin_bl", "digital_doujin_tl"])
+def test_scrape_review_comments_routes_bltl_to_doujin_reviews(review_module, floor):
+    driver = MagicMock()
+    driver.current_url = "https://lovecul.dmm.co.jp/bl/-/detail/=/cid=d_659610/#review_anchor"
+    product_url = "https://lovecul.dmm.co.jp/bl/-/detail/=/cid=d_659610/"
+    expected = [{"rating": 5.0, "title": "t", "text": "body"}]
+    with patch.object(review_module, "handle_safe_mode", return_value=True):
+        with patch.object(review_module, "is_age_check_url", return_value=False):
+            with patch.object(review_module, "WebDriverWait", return_value=MagicMock()):
+                with patch.object(
+                    review_module, "get_doujin_reviews", return_value=expected
+                ) as get_doujin:
+                    with patch.object(review_module, "get_video_reviews") as get_video:
+                        result = review_module.scrape_review_comments(
+                            product_url, driver, "doujin", floor
+                        )
+    assert result == expected
+    get_doujin.assert_called_once()
+    get_video.assert_not_called()
+    driver.get.assert_called_once_with(product_url + "#review_anchor")
+
+
 def test_scrape_review_comments_video_skips_when_age_gate_stuck(review_module):
     driver = MagicMock()
     driver.current_url = "https://www.dmm.co.jp/age_check/=/?rurl=x"

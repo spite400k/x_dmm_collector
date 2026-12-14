@@ -113,6 +113,11 @@ def is_book_dmm_host(url: str | None) -> bool:
     return host == "book.dmm.co.jp" or host.endswith(".book.dmm.co.jp")
 
 
+def is_doujin_digital_floor(service: str, floor: str) -> bool:
+    """同人デジタル（通常 / BL / TL）。らぶカル含む #review_anchor 経路。"""
+    return service == "doujin" and str(floor or "").startswith("digital_doujin")
+
+
 def is_age_gate_synopsis(text: str | None) -> bool:
     t = text or ""
     return any(marker in t for marker in AGE_GATE_SYNOPSIS_MARKERS)
@@ -241,7 +246,7 @@ def handle_safe_mode(driver) -> bool:
 # 🔍 レビューURL構築
 # =========================
 def build_review_url(product_url: str, service: str, floor: str) -> str:
-    if service == "doujin" and floor == "digital_doujin":
+    if is_doujin_digital_floor(service, floor):
         # return product_url.rstrip("/") + "/review/"
         return product_url + "#review_anchor"
     else:
@@ -260,7 +265,7 @@ def scrape_review_comments(product_url: str, driver, service: str, floor: str, m
     logging.info(f"🔍 レビューURL: {review_url}")
 
     try:
-        if service == "doujin" and floor == "digital_doujin":
+        if is_doujin_digital_floor(service, floor):
             driver.get(review_url)
             if not handle_safe_mode(driver) or is_age_check_url(driver.current_url):
                 logging.warning(
